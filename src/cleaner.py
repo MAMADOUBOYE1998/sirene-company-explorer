@@ -73,14 +73,12 @@ def clean_sirene(df: pd.DataFrame, active_only: bool = True) -> pd.DataFrame:
     return df
 
 
-def fix_encoding(text: str) -> str:
-    """Repair common UTF-8 mojibake in French city names."""
-    if not isinstance(text, str):
-        return text
+def fix_encoding(series: pd.Series) -> pd.Series:
+    """Repair common UTF-8 mojibake in French city/company names (vectorized)."""
     replacements = {
         "Ã©": "é", "Ã¨": "è", "Ã ": "à", "Ã§": "ç",
         "Ã®": "î", "Ã´": "ô", "Ã»": "û", "Ã‰": "É",
     }
     for bad, good in replacements.items():
-        text = text.replace(bad, good)
-    return text
+        series = series.str.replace(bad, good, regex=False)
+    return series
